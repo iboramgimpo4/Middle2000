@@ -107,7 +107,7 @@ html[data-m=port] .qmain{grid-template-columns:1fr}html[data-m=port] .op button{
 .mrb b{flex:none;color:var(--blue);white-space:nowrap}
 .mrb em{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:.85rem;color:#41506b}
 .ms{flex:none;min-width:38px;padding:.15rem .3rem;border:0;background:none;color:#f5b301;font-size:1.15rem;line-height:1}
-.cl.mg .go{margin-left:0}.go.b2{background:#fff;color:var(--blue)}
+.cl.mg{justify-content:flex-start;gap:6px}.cl.mg .go{margin-left:0}.go.b2{background:#fff;color:var(--blue)}
 </style></head><body><div id="app"></div>
 <script src="config.js"></script>
 <script>
@@ -223,8 +223,8 @@ if(MOPEN>=gs.length)MOPEN=gs.length-1;
 if(!cnt){go(`<div class=hm><header><h1>나만의 단어장</h1><span><button id=bk class=b2>목록</button></span></header><div class=gs><div class=dy style="text-align:center;padding:2.2rem 1rem"><h2 style="color:var(--blue);margin:.3rem 0">아직 담은 단어가 없어요</h2><p style="color:#5b6b86;font-size:.95rem;line-height:1.6">학습 화면에서 파란 영단어 옆 ☆를 누르면<br>모르는 단어가 여기에 모여요.</p><button id=bk2 class=b style="margin-top:.9rem">강 목록으로</button></div></div></div>`);
 $('#bk').onclick=home;$('#bk2').onclick=home;return}
 const cells=gs.map((g,i)=>{const a=i*20+1,b=a+g.length-1,o=MOPEN==i;
-return `<section class="cell${o?' open':''}"><div class=ch><b>${i+1}묶음</b><span class=su>${a}~${b}번</span></div>
-<div class="cl mg"><span class=cs>${g.length}단어</span><button class=go data-ms=${i}>학습시작</button><button class="go b2" data-mq=${i}>퀴즈</button></div>
+return `<section class="cell${o?' open':''}"><div class=ch><b>${i+1}묶음</b><span class=su>${a}~${b}번 · ${g.length}단어</span></div>
+<div class="cl mg"><button class=go data-ms=${i}>학습시작</button><button class="go b2" data-mq=${i}>퀴즈</button></div>
 <button class=sm data-mx=${i}><span class=sw>${g.slice(0,3).map(w=>esc(w.word)).join(' · ')}</span><i>${o?'▲':'⋯'}</i></button>
 ${o?`<p class=hint>단어를 누르면 그 단어부터 학습해요 · ★를 누르면 빼요</p><div>${g.map((w,k)=>`<div class=mrow><button class=mrb data-mw=${w.no} data-mg=${i}><span class=mno>${a+k}</span><b>${esc(w.word)}</b><em>${esc(w.meaning)}</em></button><button class=ms data-md=${w.no} aria-label="나만의 단어장에서 빼기">★</button></div>`).join('')}</div>`:''}</section>`}).join('');
 go(`<div class=hm><header><h1>나만의 단어장</h1><span><button id=bk class=b2>목록</button></span></header><div class=gs>
