@@ -91,8 +91,10 @@ html[data-m=port] .qmain{grid-template-columns:1fr}html[data-m=port] .op button{
 /* ---- 나만의 단어장 (모르는 단어 별표 저장) ---- */
 .hm header{display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap}
 .hm header>span{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-left:auto}
-.hm header .mwb{background:#fff8e1;border-color:#f0a500;color:#8a5b00;font-weight:800}
-@media (max-width:470px){.hm header h1{font-size:1.1rem}.hm header button{padding:.3rem .5rem;font-size:.76rem;border-radius:9px;border-width:1.5px}}
+.hm header .mwb{flex:none;width:58px;height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.2;font-size:.82rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;border-radius:15px;background:#fff8e1;border-color:#f0a500;color:#8a5b00}
+.hm header .mwb span{display:block}
+.hm header .lo{flex:none;white-space:nowrap;padding:.4rem .7rem;font-size:.85rem}
+@media (max-width:470px){.hm header h1{font-size:1.05rem}.hm header button:not(.mwb){padding:.3rem .5rem;font-size:.76rem;border-radius:9px;border-width:1.5px}.hm header .mwb{width:52px;height:52px;font-size:.74rem;border-radius:13px}.hm header .lo{padding:.32rem .5rem;font-size:.74rem}}
 .wrow{display:flex;align-items:flex-start;gap:.3em;margin-bottom:.35em}
 .wrow .bw{flex:1;min-width:0;margin-bottom:0}
 .star{flex:none;display:flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0;border:0;background:none;line-height:1;font-size:calc(var(--f,20px)*1.35);color:#c3cedd;-webkit-tap-highlight-color:transparent}
@@ -190,7 +192,7 @@ const cells=[...Array(n)].map((_,i)=>{const d=i+1,ws=dw(d),dn=DONE[d],o=OPEN==d;
 return`<section class="cell${dn?' dn':''}${d==nx?' nx':''}${o?' open':''}"><div class=ch><b>${d}강</b><span class=su>${SUB[d-1]||''}</span></div>
 <div class=cl><span class=cs>${dn?'✓'+(dn.best_score!=null?' '+dn.best_score+'/10':''):d==nx?'다음':''}</span><button class=go data-s=${d}>학습시작</button></div>
 <button class=sm data-x=${d}><span class=sw>${ws.slice(0,3).map(w=>w.word).join(' · ')}</span><i>${o?'▲':'⋯'}</i></button>${o?`<p class=hint>단어를 누르면 뜻이 보여요 · ▶를 누르면 그 단어부터 학습해요</p><div class=wl>${ws.map(w=>`<div class=wc><button class=wf data-f=${w.no}><span class=in><span class=fr>${esc(w.word)}</span><span class=bk><em>${esc(w.meaning)}</em></span></span></button><button class="ws${MY.has(w.no)?' on':''}" data-star=${w.no} aria-label="나만의 단어장" aria-pressed="${MY.has(w.no)}">${MY.has(w.no)?'★':'☆'}</button><button class="wp b" data-p=${w.no} aria-label="여기서 학습 시작">▶</button></div>`).join('')}</div>`:''}</section>`}).join('');
-go(`<div class=hm><header><h1>중학단어2000</h1><span><button id=mw class=mwb>★ 나만의 단어장</button>${ME.is_admin?'<button id=ab class=b2>관리자</button> ':''}<button id=lo class=b2>로그아웃</button></span></header>
+go(`<div class=hm><header><h1>중학단어2000</h1><span><button id=mw class=mwb aria-label="나만의 단어장"><span>나만의</span><span>단어장</span></button>${ME.is_admin?'<button id=ab class=b2>관리자</button> ':''}<button id=lo class="b2 lo">로그아웃</button></span></header>
 ${nx?`<div class=nb><span>지금 할 차례</span><b>${nx}강</b><span class=nsu>${SUB[nx-1]||''}</span><button class=b data-s=${nx}>학습시작</button><small><span class=pg><i style="width:${dc/n*100}%"></i></span>완료 ${dc} / ${n}강</small></div>`:`<div class=nb><b>모든 강 완료! 🎉</b><small><span class=pg><i style="width:100%"></i></span>완료 ${dc} / ${n}강</small></div>`}
 <div class=gs><div class=gr>${cells}</div></div></div>`);
 $('#lo').onclick=async()=>{await sb.auth.signOut();login()};if(ME.is_admin)$('#ab').onclick=admin;$('#mw').onclick=myHome;
