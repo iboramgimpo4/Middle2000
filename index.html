@@ -93,6 +93,8 @@ html[data-m=port] .qmain{grid-template-columns:1fr}html[data-m=port] .op button{
 .hm header>span{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-left:auto}
 .hm header .mwb{flex:none;width:58px;height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.2;font-size:.82rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;border-radius:15px;background:#fff8e1;border-color:#f0a500;color:#8a5b00}
 .hm header .mwb span{display:block}
+.hm header .mwb{position:relative}
+.mwc{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--blue);color:#fff;font-size:.66rem;font-style:normal;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 4px rgba(15,27,51,.2)}
 .hm header .lo{flex:none;white-space:nowrap;padding:.4rem .7rem;font-size:.85rem}
 @media (max-width:470px){.hm header h1{font-size:1.05rem}.hm header button:not(.mwb){padding:.3rem .5rem;font-size:.76rem;border-radius:9px;border-width:1.5px}.hm header .mwb{width:52px;height:52px;font-size:.74rem;border-radius:13px}.hm header .lo{padding:.32rem .5rem;font-size:.74rem}}
 .wrow{display:flex;align-items:flex-start;gap:.3em;margin-bottom:.35em}
@@ -162,10 +164,12 @@ const blank=(t,w)=>esc(t).replace(new RegExp('\\b('+vr(w.word).sort((a,b)=>b.len
 const MYT='middle_my_words';
 async function loadMy(){MY=new Set();try{const{data,error}=await sb.from(MYT).select('word_no').eq('user_id',ME.id);if(error)throw error;(data||[]).forEach(x=>MY.add(x.word_no))}catch(e){console.warn('my_words load',e)}}
 async function setMy(no,on){if(on){const{error}=await sb.from(MYT).upsert({user_id:ME.id,word_no:no},{onConflict:'user_id,word_no'});if(error)throw error;MY.add(no)}else{const{error}=await sb.from(MYT).delete().eq('user_id',ME.id).eq('word_no',no);if(error)throw error;MY.delete(no)}}
-async function toggleMy(no){const on=!MY.has(no),els=[...document.querySelectorAll('[data-star="'+no+'"]')];els.forEach(b=>b.disabled=true);
-try{await setMy(no,on);els.forEach(b=>{b.textContent=on?'★':'☆';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});toast(on?'나만의 단어장으로 이동완료!':'나만의 단어장에서 뺐어요')}
+async function toggleMy(no,quiet){const on=!MY.has(no),els=[...document.querySelectorAll('[data-star="'+no+'"]')];els.forEach(b=>b.disabled=true);
+try{await setMy(no,on);els.forEach(b=>{b.textContent=on?'★':'☆';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});syncCount();
+if(!quiet)toast(on?'나만의 단어장으로 이동완료!':'나만의 단어장에서 뺐어요')}
 catch(e){alert('저장하지 못했어요. '+((e&&e.message)||'잠시 후 다시 해 주세요.'))}
 finally{els.forEach(b=>b.disabled=false)}}
+function syncCount(){const b=document.getElementById('mwc');if(!b)return;const n=MY.size;b.textContent=n?n:'';b.classList.toggle('hid',!n)}
 const myList=()=>W.filter(w=>MY.has(w.no)).sort((a,b)=>a.no-b.no);
 const myGroups=()=>{const a=myList(),g=[];for(let i=0;i<a.length;i+=20)g.push(a.slice(i,i+20));return g};
 function toast(m){let el=document.getElementById('tst');if(!el){el=document.createElement('div');el.id='tst';document.body.appendChild(el)}el.textContent=m;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1000)}
@@ -192,12 +196,12 @@ const cells=[...Array(n)].map((_,i)=>{const d=i+1,ws=dw(d),dn=DONE[d],o=OPEN==d;
 return`<section class="cell${dn?' dn':''}${d==nx?' nx':''}${o?' open':''}"><div class=ch><b>${d}강</b><span class=su>${SUB[d-1]||''}</span></div>
 <div class=cl><span class=cs>${dn?'✓'+(dn.best_score!=null?' '+dn.best_score+'/10':''):d==nx?'다음':''}</span><button class=go data-s=${d}>학습시작</button></div>
 <button class=sm data-x=${d}><span class=sw>${ws.slice(0,3).map(w=>w.word).join(' · ')}</span><i>${o?'▲':'⋯'}</i></button>${o?`<p class=hint>단어를 누르면 뜻이 보여요 · ▶를 누르면 그 단어부터 학습해요</p><div class=wl>${ws.map(w=>`<div class=wc><button class=wf data-f=${w.no}><span class=in><span class=fr>${esc(w.word)}</span><span class=bk><em>${esc(w.meaning)}</em></span></span></button><button class="ws${MY.has(w.no)?' on':''}" data-star=${w.no} aria-label="나만의 단어장" aria-pressed="${MY.has(w.no)}">${MY.has(w.no)?'★':'☆'}</button><button class="wp b" data-p=${w.no} aria-label="여기서 학습 시작">▶</button></div>`).join('')}</div>`:''}</section>`}).join('');
-go(`<div class=hm><header><h1>중학단어2000</h1><span><button id=mw class=mwb aria-label="나만의 단어장"><span>나만의</span><span>단어장</span></button>${ME.is_admin?'<button id=ab class=b2>관리자</button> ':''}<button id=lo class="b2 lo">로그아웃</button></span></header>
+go(`<div class=hm><header><h1>중학단어2000</h1><span><button id=mw class=mwb aria-label="나만의 단어장"><span>나만의</span><span>단어장</span><i id=mwc class="mwc${MY.size?'':' hid'}">${MY.size||''}</i></button>${ME.is_admin?'<button id=ab class=b2>관리자</button> ':''}<button id=lo class="b2 lo">로그아웃</button></span></header>
 ${nx?`<div class=nb><span>지금 할 차례</span><b>${nx}강</b><span class=nsu>${SUB[nx-1]||''}</span><button class=b data-s=${nx}>학습시작</button><small><span class=pg><i style="width:${dc/n*100}%"></i></span>완료 ${dc} / ${n}강</small></div>`:`<div class=nb><b>모든 강 완료! 🎉</b><small><span class=pg><i style="width:100%"></i></span>완료 ${dc} / ${n}강</small></div>`}
 <div class=gs><div class=gr>${cells}</div></div></div>`);
 $('#lo').onclick=async()=>{await sb.auth.signOut();login()};if(ME.is_admin)$('#ab').onclick=admin;$('#mw').onclick=myHome;
 $('.hm').onclick=async e=>{const t=e.target.closest('button');if(!t)return;const q=t.dataset;
-if(q.star){toggleMy(+q.star)}
+if(q.star){toggleMy(+q.star,true)}
 else if(q.x){const sc=$('.gs').scrollTop;OPEN=OPEN==+q.x?0:+q.x;home();$('.gs').scrollTop=sc;const o=$('.cell.open');if(o)o.scrollIntoView({block:'nearest',behavior:'smooth'})}
 else if(q.s){enterLearn();start(+q.s)}
 else if(q.p){const w=W.find(x=>x.no==q.p);enterLearn();start(Math.ceil(w.no/20),w.no)}
