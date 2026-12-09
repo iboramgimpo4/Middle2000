@@ -172,7 +172,9 @@ finally{els.forEach(b=>b.disabled=false)}}
 function syncCount(){const b=document.getElementById('mwc');if(!b)return;const n=MY.size;b.textContent=n?n:'';b.classList.toggle('hid',!n)}
 const myList=()=>W.filter(w=>MY.has(w.no)).sort((a,b)=>a.no-b.no);
 const myGroups=()=>{const a=myList(),g=[];for(let i=0;i<a.length;i+=20)g.push(a.slice(i,i+20));return g};
-function toast(m){let el=document.getElementById('tst');if(!el){el=document.createElement('div');el.id='tst';document.body.appendChild(el)}el.textContent=m;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1000)}
+function hideToast(){const el=document.getElementById('tst');if(el)el.classList.remove('on');clearTimeout(toast.t)}
+function toast(m){let el=document.getElementById('tst');if(!el){el=document.createElement('div');el.id='tst';document.body.appendChild(el)}el.textContent=m;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(hideToast,1000)}
+// 다른 곳을 누르면 1초를 기다리지 않고 토스트를 즉시 닫는다(누른 동작은 그대로 실행)
 
 // ---------- 로그인
 function login(msg=''){leaveLearn();go(`<div class=ctr><h1>중학단어2000</h1><input id=em placeholder="아이디" autocomplete=username autocapitalize=none><input id=pw type=password placeholder="비밀번호" autocomplete=current-password><button id=li class=b>로그인</button><div style="color:var(--red)">${msg}</div></div>`);
@@ -340,6 +342,7 @@ if(learnPushed){learnPushed=false;
 if(!skipFS&&document.fullscreenElement){try{document.exitFullscreen()}catch(_){};learnPushed=true;history.go(1);return}
 skipFS=false;home()}})})();
 
+['pointerdown','touchstart','mousedown','keydown'].forEach(ev=>document.addEventListener(ev,hideToast,true));
 sb.auth.getSession().then(({data})=>data.session?enter():login());
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
