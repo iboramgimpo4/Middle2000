@@ -322,7 +322,7 @@ function match(w,g){go(`<div class=qz>${hdr()}<div class=qmain><div class=mwrap>
 let sel=null,err=0,m=0;
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;say([aud(W.find(x=>x.no==b.dataset.l),'word')]);document.querySelectorAll('[data-l]').forEach(x=>x.style.outline='');sel=b;b.style.outline='3px solid var(--ink)'});
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(!sel||b.classList.contains('ok'))return;
-if(sel.dataset.l==b.dataset.r){sel.classList.add('ok');b.classList.add('ok');sel.style.outline='';sel=null;if(++m==4){if(!err)Z.sc++;else Z.wrong.push(w.word);nxBtn(err?'다 맞췄어요! (틀린 횟수 '+err+')':'한 번에 다 맞췄어요!')}}
+if(sel.dataset.l==b.dataset.r){sel.classList.add('ok');b.classList.add('ok');sel.style.outline='';sel=null;if(++m==g.length){if(!err)Z.sc++;else Z.wrong.push(w.word);nxBtn(err?'다 맞췄어요! (틀린 횟수 '+err+')':'한 번에 다 맞췄어요!')}}
 else{err++;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)}})}
 async function fin(){if(!S.my)markDone(S.d,Z.sc);const wr=[...new Set(Z.wrong)],tt=S.my?'나만의 단어장 '+(S.grp+1)+'묶음':S.d+'강';
 go(`<div class=ctr><h1>${Z.sc} / ${Z.qs.length}</h1><p>${tt} 퀴즈 결과</p>${wr.length?`<p style="max-width:80%">다시 볼 단어: <b>${wr.join(', ')}</b></p>`:'<p>모두 맞췄어요! 🎉</p>'}<div style="display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center"><button id=ag class=b>다시 풀기</button><button id=hm class=b2>목록으로</button></div></div>`);
